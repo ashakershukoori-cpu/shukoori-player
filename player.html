@@ -39,9 +39,11 @@
   });
   window.onYouTubeIframeAPIReady = function () {
     var vid = (/[?&]v=([\w-]{6,20})/.exec(location.search) || [])[1] || '';
+    // ui=1: show YouTube's own player controls (its real embedded player, with its own Skip Ad button).
+    var ui = /[?&]ui=1/.test(location.search) ? 1 : 0;
     player = new YT.Player('p', {
       videoId: vid,
-      playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0,
+      playerVars: { autoplay: 1, controls: ui, rel: 0, modestbranding: 1, iv_load_policy: 3, fs: 0,
                     disablekb: 1, playsinline: 1, cc_load_policy: 0, origin: location.origin },
       events: {
         onReady: function (e) { e.target.playVideo(); send({ t: 'ready' }); queue.splice(0).forEach(run); },
