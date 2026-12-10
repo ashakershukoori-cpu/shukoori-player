@@ -20,7 +20,7 @@
   function state() {
     if (!player || !player.getPlayerState) return;
     send({ t: 'state', s: player.getPlayerState(), ct: player.getCurrentTime() || 0,
-           d: player.getDuration() || 0, q: player.getPlaybackQuality ? player.getPlaybackQuality() : '' });
+           d: player.getDuration() || 0, q: player.getPlaybackQuality ? player.getPlaybackQuality() : '', m: player.isMuted ? player.isMuted() : false });
   }
   function run(m) {
     switch (m.shkCmd) {
@@ -29,6 +29,10 @@
       case 'pause': player.pauseVideo(); break;
       case 'stop': player.stopVideo(); break;
       case 'seek': player.seekTo(m.s, true); break;
+      case 'mute': player.mute(); break;
+      case 'unmute': player.unMute(); break;
+      case 'rate': player.setPlaybackRate(m.r); break;
+      case 'module': if (m.name === 'captions') { if (m.on) player.loadModule('captions'); else player.unloadModule('captions'); } break;
     }
     state();
   }
@@ -39,7 +43,7 @@
   });
   window.onYouTubeIframeAPIReady = function () {
     var vid = (/[?&]v=([\w-]{6,20})/.exec(location.search) || [])[1] || '';
-    // ui=1: show YouTube's own player controls (its real embedded player, with its own Skip Ad button).
+    // ui=1: YouTube's own control bar. ui=0: YouTube's bar off; the app draws its own and sends commands here.
     var ui = /[?&]ui=1/.test(location.search) ? 1 : 0;
     player = new YT.Player('p', {
       videoId: vid,
